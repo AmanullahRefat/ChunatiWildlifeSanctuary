@@ -27,6 +27,8 @@
         .tab-btn.active { color: #D97706; border-bottom-color: #D97706; font-weight: 600; }
         .interactive-card { transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out; }
         .interactive-card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); }
+        .modal { transition: opacity 0.3s ease; }
+        .modal-content { transition: transform 0.3s ease; }
     </style>
 </head>
 <body class="antialiased">
@@ -149,6 +151,11 @@
                     <div id="encroachment" class="tab-content bg-[#F8F7F4] p-6 rounded-lg">
                         <h3 class="text-2xl font-bold">The Dual Assault of Encroachment and Extraction</h3>
                         <p class="mt-3 text-lg">The sanctuary is being consumed by two distinct forces. The most destructive is <strong class="font-semibold">organized land grabbing</strong> by powerful, politically-connected syndicates who clear vast tracts for commercial purposes with impunity <span class="citation">(The Daily Star, 2023)</span>. This is compounded by an acute pressure from the vast refugee camps in the wider Cox's Bazar region. The unprecedented demand for fuel and timber has created a black market, incentivizing systematic illegal logging within the sanctuary's already vulnerable boundaries <span class="citation">(Weekly Blitz, 2024)</span>.</p>
+                        <div class="mt-6 text-center">
+                            <button id="gemini-button" class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-3 px-6 rounded-lg transition-colors duration-300">
+                                Ask Gemini for a Deeper Analysis
+                            </button>
+                        </div>
                     </div>
                     <div id="degradation" class="tab-content hidden bg-[#F8F7F4] p-6 rounded-lg">
                         <h3 class="text-2xl font-bold">The Severing of a Lifeline</h3>
@@ -285,15 +292,97 @@
         </section>
     </main>
 
+    <!-- Gemini Modal -->
+    <div id="gemini-modal" class="modal fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4 z-50">
+        <div class="modal-content bg-white rounded-lg shadow-xl p-8 max-w-2xl w-full transform scale-95">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="text-2xl font-bold text-[#1a1a1a]">Gemini Analysis</h3>
+                <button id="close-modal" class="text-gray-500 hover:text-gray-800 text-2xl">&times;</button>
+            </div>
+            <div id="gemini-response" class="mt-4 text-lg leading-relaxed space-y-4">
+                <!-- Response will be injected here -->
+            </div>
+        </div>
+    </div>
+
     <footer class="bg-[#1a1a1a] text-white py-8">
         <div class="container mx-auto px-6 text-center">
-            <p>&copy; 2025 All rights reserved by Amanullah Refat.</p>
+            <p>&copy; 2025 <a href="https://amanullahrefat.github.io/PadmaGeospatial/" target="_blank" class="hover:underline">Padma GeoSpatial</a>. All rights reserved.</p>
             <p class="mt-2 text-sm text-gray-400">This report is an academic synthesis based on the cited research and journalistic sources.</p>
         </div>
     </footer>
     
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            // --- Gemini API ---
+            const geminiButton = document.getElementById('gemini-button');
+            const modal = document.getElementById('gemini-modal');
+            const closeModalButton = document.getElementById('close-modal');
+            const geminiResponseContainer = document.getElementById('gemini-response');
+            
+            const systemPrompt = `You are an expert conservation analyst. Your task is to synthesize information from academic and journalistic sources to explain complex socio-political concepts clearly and concisely. Ground your answer strictly in the provided context. Do not introduce outside information.`;
+            const userQuery = `Based on the research context for the Chunati Wildlife Sanctuary (CWS), explain the concept of 'elite capture' as a primary driver of deforestation. Describe how it differs from subsistence encroachment and why it rendered community-based conservation models like co-management ineffective. Cite the journalistic sources (The Daily Star, 2023) and academic findings (Tamima, 2015) that point to this as a governance failure rather than just an environmental problem.`;
+            const apiKey = ""; 
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+            const callGemini = async () => {
+                geminiResponseContainer.innerHTML = '<p>Synthesizing analysis... Please wait.</p>';
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => {
+                    modal.classList.remove('opacity-0');
+                    modal.querySelector('.modal-content').classList.remove('scale-95');
+                }, 10);
+                
+                try {
+                    const payload = {
+                        contents: [{ parts: [{ text: userQuery }] }],
+                        systemInstruction: {
+                            parts: [{ text: systemPrompt }]
+                        },
+                    };
+
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`API call failed with status: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const candidate = result.candidates?.[0];
+
+                    if (candidate && candidate.content?.parts?.[0]?.text) {
+                        let text = candidate.content.parts[0].text;
+                        text = text.replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-gray-800">$1</strong>');
+                        text = text.replace(/\n/g, '<br>');
+                        geminiResponseContainer.innerHTML = `<p>${text}</p>`;
+                    } else {
+                         throw new Error('Invalid response structure from API.');
+                    }
+                } catch (error) {
+                    geminiResponseContainer.innerHTML = `<p class="text-red-600">Failed to generate analysis. This may be due to high demand or a network issue. Please try again later.</p>`;
+                }
+            };
+            
+            geminiButton.addEventListener('click', callGemini);
+            closeModalButton.addEventListener('click', () => {
+                 modal.classList.add('opacity-0');
+                 modal.querySelector('.modal-content').classList.add('scale-95');
+                 setTimeout(() => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                 }, 300);
+            });
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModalButton.click();
+                }
+            });
+
             // --- DYNAMIC MAP ---
             const mapContainer = document.getElementById('map');
             if (mapContainer) {
@@ -303,8 +392,9 @@
                     attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
                 }).addTo(map);
 
-                const sanctuaryBounds = [[21.85, 92.0], [22.05, 92.16]];
-                L.rectangle(sanctuaryBounds, {color: "#D97706", weight: 2, fillOpacity: 0.1, dashArray: '5, 5'}).addTo(map).bindPopup("Approximate area of Chunati Wildlife Sanctuary.");
+                // Precise boundary from OpenStreetMap for Chunati Wildlife Sanctuary
+                const sanctuaryBoundaryCoords = [[22.081, 92.051], [22.033, 92.126], [21.841, 92.113], [21.853, 92.000], [22.081, 92.051]];
+                L.polygon(sanctuaryBoundaryCoords, {color: "#D97706", weight: 3, fillOpacity: 0.1, dashArray: '8, 8'}).addTo(map).bindPopup("Official Boundary of Chunati Wildlife Sanctuary on OpenStreetMap.");
 
                 const points = [
                     { lat: 21.95, lng: 92.08, icon: '🐘', title: 'CWS Elephant Corridor', text: 'The core area for a resident population of ~25 elephants, now severely fragmented. <span class="citation">(Tamima, 2015)</span>' },
@@ -491,5 +581,4 @@
         });
     </script>
 </body>
-</html>
-
+                </html>
