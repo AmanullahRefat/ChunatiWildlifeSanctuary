@@ -94,7 +94,7 @@
                     <div class="space-y-8">
                         <div class="interactive-card bg-white p-6 rounded-lg shadow">
                             <h3 class="text-2xl font-semibold">A Biodiversity Hotspot Under Duress</h3>
-                            <p class="mt-2 text-lg">CWS remains a critical, if severely damaged, habitat for a resident population of approximately 25 Asian Elephants, which depend on its dwindling resources <span class="citation">(Tamima, 2015)</span>. The sanctuary's original Garjan forests hosted a rich variety of wildlife, including Muntjac Deer, Fishing Cat, and a vibrant birdlife that included species like the Black-rumped Flameback. Today, this biodiversity is a shadow of its former self, clinging to survival in fragmented pockets of forest <span class="citation">(Feeroz et al., 2005)</span>.</p>
+                            <p class="mt-2 text-lg">CWS remains a critical, if severely damaged, habitat for a resident population of approximately 25 Asian Elephants, which depend on its dwindling resources <span class="citation">(Tamima, 2015)</span>. The sanctuary's original Garjan forests hosted a rich variety of wildlife, including Muntjac Deer, Fishing Cat, and a vibrant birdlife that included species like the Black-rumped Flameback. The floral diversity is also significant, with studies identifying 121 medicinal plant species used by local communities, highlighting the sanctuary's role as a repository of ethnobotanical knowledge <span class="citation">(Rahman et al., 2022)</span>. Today, this biodiversity is a shadow of its former self, clinging to survival in fragmented pockets of forest <span class="citation">(Feeroz et al., 2005)</span>.</p>
                         </div>
                         <div class="interactive-card bg-white p-6 rounded-lg shadow">
                             <h3 class="text-2xl font-semibold">A Landscape Vulnerable to Collapse</h3>
@@ -282,6 +282,7 @@
                     <p>Mamun, A. A., et al. (2020). Ecological restoration through natural regeneration in Chunati Wildlife Sanctuary – a protected area of South-East Bangladesh. <em class="italic">Emerald Publishing Limited</em>.</p>
                     <p>Nishorgo Support Project. (2006). Site Status Report: Chunati Wildlife Sanctuary.</p>
                     <p>Rahman, M. S., & Obaydullah, A. K. M. (2020). Causes for Degradation to Chunati Wildlife Sanctuary and Its Restoration Strategy. <em class="italic">International Journal of Research and Innovation in Social Science (IJRISS)</em>.</p>
+                    <p>Rahman, M. H., et al. (2022). Medicinal plant sources and traditional healthcare practices of forest-dependent communities in and around Chunati Wildlife Sanctuary. <em class="italic">Environmental Sustainability</em>.</p>
                     <p>Tamima, U. (2015). Performance evaluation of forest co-management: a case study of Chunati Wildlife Sanctuary, Bangladesh. <em class="italic">Journal of Forestry Research</em>.</p>
                     <p>The Daily Star. (2023, December 29). Save Chunati Wildlife Sanctuary from encroachers. <em class="italic">The Daily Star</em>.</p>
                     <p>The Business Standard. (2024). Boundary demarcation of Chunati Wildlife Sanctuary underway. <em class="italic">The Business Standard</em>.</p>
@@ -386,21 +387,48 @@
             // --- DYNAMIC MAP ---
             const mapContainer = document.getElementById('map');
             if (mapContainer) {
-                const map = L.map('map').setView([21.95, 92.08], 11);
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                 const map = L.map('map').setView([21.96, 92.08], 11);
+                 
+                const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                     maxZoom: 18,
                     attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
                 }).addTo(map);
 
-                // Precise boundary from OpenStreetMap for Chunati Wildlife Sanctuary
-                const sanctuaryBoundaryCoords = [[22.081, 92.051], [22.033, 92.126], [21.841, 92.113], [21.853, 92.000], [22.081, 92.051]];
-                L.polygon(sanctuaryBoundaryCoords, {color: "#D97706", weight: 3, fillOpacity: 0.1, dashArray: '8, 8'}).addTo(map).bindPopup("Official Boundary of Chunati Wildlife Sanctuary on OpenStreetMap.");
+                const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                    maxZoom: 18,
+                    attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+                });
+
+                const baseMaps = {
+                    "Street Map": osmLayer,
+                    "Satellite Imagery": satelliteLayer
+                };
+
+                L.control.layers(baseMaps).addTo(map);
+
+                const geoJsonUrl = 'https://raw.githubusercontent.com/AmanullahRefat/ChunatiWildlifeSanctuary/129aeb7f0f372c4ada24926cbf1b205b6c039420/ChunatiWildlifeSanctuary.json';
+
+                fetch(geoJsonUrl)
+                    .then(response => response.json())
+                    .then(data => {
+                        L.geoJSON(data, {
+                            style: function (feature) {
+                                return {
+                                    color: "#D97706",
+                                    weight: 3,
+                                    fillOpacity: 0.1,
+                                    dashArray: '8, 8'
+                                };
+                            }
+                        }).bindPopup("Official Boundary of Chunati Wildlife Sanctuary").addTo(map);
+                    });
 
                 const points = [
-                    { lat: 21.95, lng: 92.08, icon: '🐘', title: 'CWS Elephant Corridor', text: 'The core area for a resident population of ~25 elephants, now severely fragmented. <span class="citation">(Tamima, 2015)</span>' },
-                    { lat: 21.98, lng: 92.06, icon: '🚧', title: 'Infrastructure Pressure', text: 'The Dohazari-Cox’s Bazar railway and highway expansion physically bisect the corridor. <span class="citation">(The Business Standard, 2024)</span>' },
-                    { lat: 21.88, lng: 92.14, icon: '🔥', title: 'Resource Demand Pressure', text: 'The vast demand for resources from refugee camps in the wider Coxs Bazar region drives large-scale illegal logging. <span class="citation">(Weekly Blitz, 2024)</span>' },
-                    { lat: 21.92, lng: 92.02, icon: '🏠', title: 'Encroachment & Settlements', text: 'Expansion of local villages and elite-led commercial land grabbing degrade the western edge. <span class="citation">(The Daily Star, 2023)</span>' }
+                    { lat: 21.92342952948086, lng: 92.05728931569203, icon: '🐘', title: 'Elephant Overpass', text: 'Critical point in the elephant corridor, frequently crossed by the resident population of ~25 elephants. <span class="citation">(Tamima, 2015)</span>' },
+                    { lat: 21.9469567, lng: 92.0628380, icon: '🚧', title: 'Infrastructure Pressure', text: 'The Dohazari-Cox’s Bazar railway and highway expansion physically bisect the corridor here. <span class="citation">(The Business Standard, 2024)</span>' },
+                    { lat: 21.9447312, lng: 91.9991725, icon: '🔥', title: 'Resource Demand Pressure', text: 'Illegal logging pressure from the east, driven by regional timber demand. <span class="citation">(Weekly Blitz, 2024)</span>' },
+                    { lat: 21.9366776, lng: 91.9830444, icon: '🏠', title: 'Encroachment & Settlements', text: 'Significant encroachment for agriculture and settlements degrades the western edge. <span class="citation">(The Daily Star, 2023)</span>' },
+                    
                 ];
 
                 points.forEach(point => {
@@ -581,4 +609,5 @@
         });
     </script>
 </body>
-                </html>
+</html>
+
