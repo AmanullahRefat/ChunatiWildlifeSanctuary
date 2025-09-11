@@ -52,6 +52,8 @@
                     <option value="#ecotourism">9. Ecotourism Initiatives</option>
                     <option value="#community-engagement">10. Community Engagement</option>
                     <option value="#recommendations">11. Recommendations and Conclusion</option>
+                    <option value="#acknowledgement">12. Acknowledgement</option>
+                    <option value="#references">13. References</option>
                 </select>
             </div>
         </nav>
@@ -151,11 +153,6 @@
                     <div id="encroachment" class="tab-content bg-[#F8F7F4] p-6 rounded-lg">
                         <h3 class="text-2xl font-bold">The Dual Assault of Encroachment and Extraction</h3>
                         <p class="mt-3 text-lg">The sanctuary is being consumed by two distinct forces. The most destructive is <strong class="font-semibold">organized land grabbing</strong> by powerful, politically-connected syndicates who clear vast tracts for commercial purposes with impunity <span class="citation">(The Daily Star, 2023)</span>. This is compounded by an acute pressure from the vast refugee camps in the wider Cox's Bazar region. The unprecedented demand for fuel and timber has created a black market, incentivizing systematic illegal logging within the sanctuary's already vulnerable boundaries <span class="citation">(Weekly Blitz, 2024)</span>.</p>
-                        <div class="mt-6 text-center">
-                            <button id="gemini-button" class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-3 px-6 rounded-lg transition-colors duration-300">
-                                Ask Gemini for a Deeper Analysis
-                            </button>
-                        </div>
                     </div>
                     <div id="degradation" class="tab-content hidden bg-[#F8F7F4] p-6 rounded-lg">
                         <h3 class="text-2xl font-bold">The Severing of a Lifeline</h3>
@@ -272,9 +269,46 @@
             </div>
         </section>
 
-        <section id="references" class="py-16 bg-[#F8F7F4]">
+        <section id="acknowledgement" class="py-16 bg-[#F8F7F4]">
             <div class="container mx-auto px-6">
-                 <h2 class="text-4xl font-bold text-center text-[#1a1a1a] section-title">References</h2>
+                <h2 class="text-4xl font-bold text-center text-[#1a1a1a] section-title">12. Acknowledgement</h2>
+                <div class="mt-8 max-w-4xl mx-auto bg-white p-8 rounded-lg shadow interactive-card">
+                    <p class="text-lg text-center text-gray-700 mb-6">
+                        This comprehensive analysis was made possible through the dedicated research and collaborative efforts of the following contributors. Their insightful work and dedication are gratefully acknowledged.
+                    </p>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-6 text-center">
+                        <div class="p-4">
+                            <p class="font-semibold text-lg">Rowza Haque</p>
+                            <p class="text-sm text-gray-500">Roll: 1307</p>
+                        </div>
+                        <div class="p-4">
+                            <p class="font-semibold text-lg">Adeela Afzal</p>
+                            <p class="text-sm text-gray-500">Roll: 1311</p>
+                        </div>
+                        <div class="p-4">
+                            <p class="font-semibold text-lg">Apluti Chakma</p>
+                            <p class="text-sm text-gray-500">Roll: 1322</p>
+                        </div>
+                        <div class="p-4">
+                            <p class="font-semibold text-lg">Jakiya Akter</p>
+                            <p class="text-sm text-gray-500">Roll: 1333</p>
+                        </div>
+                        <div class="p-4">
+                            <p class="font-semibold text-lg">Sadman Rafid</p>
+                            <p class="text-sm text-gray-500">Roll: 1386</p>
+                        </div>
+                        <div class="p-4">
+                            <p class="font-semibold text-lg">Amanullah Refat</p>
+                            <p class="text-sm text-gray-500">Roll: 1428</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="references" class="py-16 bg-white">
+            <div class="container mx-auto px-6">
+                 <h2 class="text-4xl font-bold text-center text-[#1a1a1a] section-title">13. References</h2>
                 <div class="mt-8 max-w-3xl mx-auto text-base text-gray-700 space-y-4 leading-relaxed columns-1 md:columns-2">
                     <p>Ala Uddin, M. (2009). Local Perceptions of Natural Resource Conservation in Chunati Wildlife Sanctuary. <em class="italic">Making Conservation Work</em>.</p>
                     <p>Feeroz, M. M., et al. (2005). Assessment of Conservation Values of Chunati Wildlife Sanctuary. Nishorgo Support Project.</p>
@@ -321,68 +355,70 @@
             const closeModalButton = document.getElementById('close-modal');
             const geminiResponseContainer = document.getElementById('gemini-response');
             
-            const systemPrompt = `You are an expert conservation analyst. Your task is to synthesize information from academic and journalistic sources to explain complex socio-political concepts clearly and concisely. Ground your answer strictly in the provided context. Do not introduce outside information.`;
-            const userQuery = `Based on the research context for the Chunati Wildlife Sanctuary (CWS), explain the concept of 'elite capture' as a primary driver of deforestation. Describe how it differs from subsistence encroachment and why it rendered community-based conservation models like co-management ineffective. Cite the journalistic sources (The Daily Star, 2023) and academic findings (Tamima, 2015) that point to this as a governance failure rather than just an environmental problem.`;
-            const apiKey = ""; 
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+            if (geminiButton) {
+                const systemPrompt = `You are an expert conservation analyst. Your task is to synthesize information from academic and journalistic sources to explain complex socio-political concepts clearly and concisely. Ground your answer strictly in the provided context. Do not introduce outside information.`;
+                const userQuery = `Based on the research context for the Chunati Wildlife Sanctuary (CWS), explain the concept of 'elite capture' as a primary driver of deforestation. Describe how it differs from subsistence encroachment and why it rendered community-based conservation models like co-management ineffective. Cite the journalistic sources (The Daily Star, 2023) and academic findings (Tamima, 2015) that point to this as a governance failure rather than just an environmental problem.`;
+                const apiKey = ""; 
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
 
-            const callGemini = async () => {
-                geminiResponseContainer.innerHTML = '<p>Synthesizing analysis... Please wait.</p>';
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-                setTimeout(() => {
-                    modal.classList.remove('opacity-0');
-                    modal.querySelector('.modal-content').classList.remove('scale-95');
-                }, 10);
+                const callGemini = async () => {
+                    geminiResponseContainer.innerHTML = '<p>Synthesizing analysis... Please wait.</p>';
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                    setTimeout(() => {
+                        modal.classList.remove('opacity-0');
+                        modal.querySelector('.modal-content').classList.remove('scale-95');
+                    }, 10);
+                    
+                    try {
+                        const payload = {
+                            contents: [{ parts: [{ text: userQuery }] }],
+                            systemInstruction: {
+                                parts: [{ text: systemPrompt }]
+                            },
+                        };
+
+                        const response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+
+                        if (!response.ok) {
+                            throw new Error(`API call failed with status: ${response.status}`);
+                        }
+
+                        const result = await response.json();
+                        const candidate = result.candidates?.[0];
+
+                        if (candidate && candidate.content?.parts?.[0]?.text) {
+                            let text = candidate.content.parts[0].text;
+                            text = text.replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-gray-800">$1</strong>');
+                            text = text.replace(/\n/g, '<br>');
+                            geminiResponseContainer.innerHTML = `<p>${text}</p>`;
+                        } else {
+                             throw new Error('Invalid response structure from API.');
+                        }
+                    } catch (error) {
+                        geminiResponseContainer.innerHTML = `<p class="text-red-600">Failed to generate analysis. This may be due to high demand or a network issue. Please try again later.</p>`;
+                    }
+                };
                 
-                try {
-                    const payload = {
-                        contents: [{ parts: [{ text: userQuery }] }],
-                        systemInstruction: {
-                            parts: [{ text: systemPrompt }]
-                        },
-                    };
-
-                    const response = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-
-                    if (!response.ok) {
-                        throw new Error(`API call failed with status: ${response.status}`);
+                geminiButton.addEventListener('click', callGemini);
+                closeModalButton.addEventListener('click', () => {
+                     modal.classList.add('opacity-0');
+                     modal.querySelector('.modal-content').classList.add('scale-95');
+                     setTimeout(() => {
+                        modal.classList.add('hidden');
+                        modal.classList.remove('flex');
+                     }, 300);
+                });
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        closeModalButton.click();
                     }
-
-                    const result = await response.json();
-                    const candidate = result.candidates?.[0];
-
-                    if (candidate && candidate.content?.parts?.[0]?.text) {
-                        let text = candidate.content.parts[0].text;
-                        text = text.replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-gray-800">$1</strong>');
-                        text = text.replace(/\n/g, '<br>');
-                        geminiResponseContainer.innerHTML = `<p>${text}</p>`;
-                    } else {
-                         throw new Error('Invalid response structure from API.');
-                    }
-                } catch (error) {
-                    geminiResponseContainer.innerHTML = `<p class="text-red-600">Failed to generate analysis. This may be due to high demand or a network issue. Please try again later.</p>`;
-                }
-            };
-            
-            geminiButton.addEventListener('click', callGemini);
-            closeModalButton.addEventListener('click', () => {
-                 modal.classList.add('opacity-0');
-                 modal.querySelector('.modal-content').classList.add('scale-95');
-                 setTimeout(() => {
-                    modal.classList.add('hidden');
-                    modal.classList.remove('flex');
-                 }, 300);
-            });
-            modal.addEventListener('click', (e) => {
-                if (e.target === modal) {
-                    closeModalButton.click();
-                }
-            });
+                });
+            }
 
             // --- DYNAMIC MAP ---
             const mapContainer = document.getElementById('map');
